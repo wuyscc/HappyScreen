@@ -26,7 +26,7 @@ Only the active language is held in memory. It is read before the screen is buil
 1. Copy `languages/it.json` to `languages/<code>.json`, and translate the values.
 2. Run `python3 tools/check_languages.py`, which also runs in `make test`. It checks that keys and placeholders match.
 
-Letters from U+00C0 to U+00FF (Western European), Romanian's Ă, ă, Ș, ș, Ț and ț, and Czech's Č, Ď, Ě, Ň, Ř, Š, Ť, Ů and Ž, and Polish's Ą, Ć, Ę, Ł, Ń, Ś, Ź and Ż in both cases are built in, and so is Cyrillic (`tools/make_ui_fonts.py`). For other alphabets, add their fonts in `src/theme.cpp`; `tools/gen_accent_fonts.py` generates the current ones.
+Letters from U+00C0 to U+00FF (Western European), Romanian's Ă, ă, Ș, ș, Ț and ț, Czech's Č, Ď, Ě, Ň, Ř, Š, Ť, Ů and Ž, Polish's Ą, Ć, Ę, Ł, Ń, Ś, Ź and Ż, and Vietnamese's Đ, Ĩ, Ũ, Ơ, Ư and U+1EA0–U+1EF9 in both cases are built in, and so is Cyrillic (`tools/make_ui_fonts.py`). For other alphabets, add their fonts in `src/theme.cpp`; `tools/gen_accent_fonts.py` generates the current ones.
 
 ## Adding text to the code
 
