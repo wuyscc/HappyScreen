@@ -197,7 +197,7 @@ private:
         "/ui/light_off_sec", "/ui/screensaver_sec", "/ui/screensaver_print", "/ui/screensaver_stays",
         "/ui/screensaver_style", "/ui/background", "/ui/background_pause", "/ui/gradients", "/ui/snake_best", "/ui/stack_best",
         "/ui/recent_filaments", "/ui/cleared_print", "/ui/files_by_name", "/ui/preheat_presets",
-        "/theme/mode", "/moonraker/host_2", "/moonraker/port_2", "/moonraker/use", "/ui/move_area"};
+        "/theme/mode", "/theme/style", "/moonraker/host_2", "/moonraker/port_2", "/moonraker/use", "/ui/move_area"};
 
     // Some are asked for with every update: this follows "/ui/language" without
     // the strings a json_pointer makes of it.

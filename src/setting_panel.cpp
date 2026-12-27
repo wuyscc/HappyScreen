@@ -352,6 +352,24 @@ SettingPanel::SettingPanel(KWebSocketClient &c, std::mutex &l, lv_obj_t *parent)
     static_cast<SettingPanel *>(lv_event_get_user_data(e))->preheat_editor.open();
   });
 
+  lv_obj_t *theme_style_row = add_choices(display_cont, "Style", "Restarts the screen");
+  const std::string style = conf->get<std::string>("/theme/style", "classic");
+  static const std::pair<const char *, const char *> STYLES[] = {
+    {"classic", "Classic"}, {"minimal", "Minimal"}};
+  for (const auto &st : STYLES) {
+    lv_obj_t *button = Theme::create_text_btn(theme_style_row, st.second, [](lv_event_t *e) {
+      if (save_theme("style", STYLES[lv_obj_get_index(lv_event_get_target_obj(e))].first)) {
+        static_cast<SettingPanel *>(lv_event_get_user_data(e))->restart_here();
+      }
+    }, this);
+    lv_obj_set_size(button, 0, Theme::scale_r(38));
+    lv_obj_set_flex_grow(button, 1);
+    lv_obj_set_style_pad_hor(button, Theme::gap() / 2, 0);
+    if (style == st.first) {
+      paint(button, Theme::theme_primary());
+    }
+  }
+
   lv_obj_t *mode_row = add_choices(display_cont, "Theme", "Restarts the screen");
   const std::string mode = conf->get<std::string>("/theme/mode", "dark");
   static const std::pair<const char *, const char *> MODES[] = {
@@ -462,14 +480,16 @@ SettingPanel::SettingPanel(KWebSocketClient &c, std::mutex &l, lv_obj_t *parent)
     saved_switches.push_back(control);
     return control;
   };
-  lv_obj_t *gradients = add_switch(display_cont, "Gradients", "gradients", true,
-                                   "Lighter at the top, darker at the bottom. Off is flat.");
-  lv_obj_add_event_cb(gradients, [](lv_event_t *e) {
-    // saved by now; everything is painted when it is made
-    if (Config::get_instance()->get<bool>("/ui/gradients", true) != Theme::gradients()) {
-      static_cast<SettingPanel *>(lv_event_get_user_data(e))->restart_here();
-    }
-  }, LV_EVENT_VALUE_CHANGED, this);
+  if (!Theme::is_minimal()) {
+    lv_obj_t *gradients = add_switch(display_cont, "Gradients", "gradients", true,
+                                     "Lighter at the top, darker at the bottom. Off is flat.");
+    lv_obj_add_event_cb(gradients, [](lv_event_t *e) {
+      // saved by now; everything is painted when it is made
+      if (Config::get_instance()->get<bool>("/ui/gradients", true) != Theme::gradients()) {
+        static_cast<SettingPanel *>(lv_event_get_user_data(e))->restart_here();
+      }
+    }, LV_EVENT_VALUE_CHANGED, this);
+  }
   add_switch(language_cont, "24-hour clock", "clock_24h");
   if (!tall()) {  // there is no room for it
     add_switch(home_cont, "Show the IP address on the home screen", "show_ip");

@@ -92,30 +92,45 @@ void set_palette(const lv_color_t (&palette)[COLOUR_COUNT]) {
 
 lv_color_t col(Colour c) {
   if (!ready) {
-    // Every role is a [theme] key in happyscreen.cfg: <name>_colour.
-    cache[BG]         = cfg_col("bg_colour");
-    cache[SURFACE]    = cfg_col("surface_colour");
-    cache[RAISED]     = cfg_col("raised_colour");
-    cache[BORDER]     = cfg_col("border_colour");
-    cache[BORDER_DIM] = cfg_col("border_dim_colour");
-    cache[TEXT]       = cfg_col("text_colour");
-    cache[TEXT_DIM]   = cfg_col("text_dim_colour");
-    cache[ICON]       = cfg_col("icon_colour");
-    cache[DISABLED]   = cfg_col("disabled_colour");
-    cache[ON_PRIMARY] = cfg_col("on_primary_colour");
-    cache[DANGER]     = cfg_col("danger_colour");
-    cache[WARNING]    = cfg_col("warning_colour");
-    cache[SUCCESS]    = cfg_col("success_colour");
-    cache[INFO]       = cfg_col("info_colour");
-    // [theme] is the dark look; this is the light one
     const auto mode = Config::get_instance()->get<std::string>("/theme/mode", "dark");
-    if (mode == "light") {
-      static const uint32_t LIGHT[COLOUR_COUNT] = {
-        0xE9EDF1, 0xFFFFFF, 0xD5DCE3, 0xCBD3DB, 0xB4BEC8,  // page, surface, raised, borders
-        0x1E2429, 0x5B6670, 0x2C343B, 0xA0AAB3, 0x1E2429,  // text, dim, icon, disabled, on primary
-        0xC62828, 0xC98A0B, 0x3F9A2C, 0x1565C0,            // danger, warning, success, info
+    if (is_minimal()) {
+      static const uint32_t MINIMAL_LIGHT[COLOUR_COUNT] = {
+        0xEFF1F4, 0xFFFFFF, 0xE4E8EE, 0xCDD4DE, 0xB4BECB,
+        0x161A1F, 0x5E6775, 0x1E242B, 0x9AA3B0, 0x161A1F,
+        0xC53030, 0xB7791F, 0x2F855A, 0x2563EB,
       };
-      std::transform(std::begin(LIGHT), std::end(LIGHT), cache, [](uint32_t rgb) { return lv_color_hex(rgb); });
+      static const uint32_t MINIMAL_DARK[COLOUR_COUNT] = {
+        0x14171A, 0x1C2026, 0x252B33, 0x343C47, 0x454F5E,
+        0xF0F2F5, 0x8B94A2, 0xE8ECF0, 0x565F6D, 0xFFFFFF,
+        0xDF4B4B, 0xD9A021, 0x48A856, 0x3B8EC4,
+      };
+      const uint32_t *palette = mode == "light" ? MINIMAL_LIGHT : MINIMAL_DARK;
+      std::transform(palette, palette + COLOUR_COUNT, cache, [](uint32_t rgb) { return lv_color_hex(rgb); });
+    } else {
+      // Every role is a [theme] key in happyscreen.cfg: <name>_colour.
+      cache[BG]         = cfg_col("bg_colour");
+      cache[SURFACE]    = cfg_col("surface_colour");
+      cache[RAISED]     = cfg_col("raised_colour");
+      cache[BORDER]     = cfg_col("border_colour");
+      cache[BORDER_DIM] = cfg_col("border_dim_colour");
+      cache[TEXT]       = cfg_col("text_colour");
+      cache[TEXT_DIM]   = cfg_col("text_dim_colour");
+      cache[ICON]       = cfg_col("icon_colour");
+      cache[DISABLED]   = cfg_col("disabled_colour");
+      cache[ON_PRIMARY] = cfg_col("on_primary_colour");
+      cache[DANGER]     = cfg_col("danger_colour");
+      cache[WARNING]    = cfg_col("warning_colour");
+      cache[SUCCESS]    = cfg_col("success_colour");
+      cache[INFO]       = cfg_col("info_colour");
+      // [theme] is the dark look; this is the light one
+      if (mode == "light") {
+        static const uint32_t LIGHT[COLOUR_COUNT] = {
+          0xE9EDF1, 0xFFFFFF, 0xD5DCE3, 0xCBD3DB, 0xB4BEC8,  // page, surface, raised, borders
+          0x1E2429, 0x5B6670, 0x2C343B, 0xA0AAB3, 0x1E2429,  // text, dim, icon, disabled, on primary
+          0xC62828, 0xC98A0B, 0x3F9A2C, 0x1565C0,            // danger, warning, success, info
+        };
+        std::transform(std::begin(LIGHT), std::end(LIGHT), cache, [](uint32_t rgb) { return lv_color_hex(rgb); });
+      }
     }
     ready = true;
   }
@@ -140,7 +155,19 @@ lv_color_t toned(lv_color_t c) {
 }
 }  // namespace
 
+bool is_minimal() {
+#ifdef GUPPY_BOOTSTRAP
+  return false;
+#else
+  static const bool on = Config::get_instance()->get<std::string>("/theme/style", "classic") == "minimal";
+  return on;
+#endif
+}
+
 bool gradients() {
+  if (is_minimal()) {
+    return false;
+  }
   static const bool on = Config::get_instance()->get<bool>("/ui/gradients", true);
   return on;
 }
@@ -492,8 +519,8 @@ int gap() {
 // 480x272 baseline (dpi 90): a button is rounder than the box around it.
 int border_w() { return 1; }  // a hairline stays a hairline at any size
 
-int radius_sm() { return scale_r(7); }  // buttons, keys, tiles, swatches
-int radius_md() { return scale_r(7); }  // cards, entries, key trays
+int radius_sm() { return scale_r(is_minimal() ? 4 : 7); }  // buttons, keys, tiles, swatches
+int radius_md() { return scale_r(is_minimal() ? 4 : 7); }  // cards, entries, key trays
 int radius_lg() { return radius_md(); }  // panels, popout boxes
 
 // a popout sits one gap in from every screen edge and pads its content by a
@@ -510,6 +537,7 @@ Styles &styles() {
   if (ready) {
     return s;
   }
+  const bool minimal = is_minimal();
 
   // Nothing here says what a press looks like -- LVGL's own theme is this
   // one's parent, so its pressed darkening and disabled greying already reach
@@ -523,8 +551,8 @@ Styles &styles() {
   lv_style_set_text_color(&s.btn, col(TEXT));  // LVGL's button style sets its own
   lv_style_set_bg_opa(&s.btn, LV_OPA_COVER);
   // The fill says where the button is; it has no outline.
-  lv_style_set_border_width(&s.btn, 0);
-  lv_style_set_border_color(&s.btn, col(BORDER_DIM));
+  lv_style_set_border_width(&s.btn, minimal ? border_w() : 0);
+  lv_style_set_border_color(&s.btn, col(minimal ? BORDER : BORDER_DIM));
 
   lv_style_init(&s.card);
   lv_style_set_radius(&s.card, radius_md());
@@ -548,6 +576,10 @@ Styles &styles() {
   lv_style_set_radius(&s.tile, radius_md());
   lv_style_set_bg_opa(&s.tile, LV_OPA_COVER);
   paint(&s.tile, col(RAISED));
+  if (minimal) {
+    lv_style_set_border_width(&s.tile, border_w());
+    lv_style_set_border_color(&s.tile, col(BORDER));
+  }
 
   lv_style_init(&s.tile_disabled);
   lv_style_set_bg_opa(&s.tile_disabled, LV_OPA_40);
@@ -561,7 +593,7 @@ Styles &styles() {
   lv_color_filter_dsc_init(&darken, darken_filter_cb);
   lv_style_init(&s.card_pressed);
   lv_style_set_color_filter_dsc(&s.card_pressed, &darken);
-  lv_style_set_color_filter_opa(&s.card_pressed, 35);
+  lv_style_set_color_filter_opa(&s.card_pressed, minimal ? 22 : 35);
 
   // A list row (a fan slider, a temperature readout): a card without the
   // hairline; the page showing between two rows separates them.
@@ -704,7 +736,10 @@ Styles &styles() {
   lv_style_set_radius(&s.key, radius_sm());
   paint(&s.key, col(RAISED));
   lv_style_set_bg_opa(&s.key, LV_OPA_COVER);
-  lv_style_set_border_width(&s.key, 0);
+  lv_style_set_border_width(&s.key, minimal ? border_w() : 0);
+  if (minimal) {
+    lv_style_set_border_color(&s.key, col(BORDER));
+  }
   lv_style_set_text_color(&s.key, col(TEXT));
 
   // Keyboards and button matrices use the same immediate feedback as text
@@ -712,6 +747,9 @@ Styles &styles() {
   lv_style_init(&s.key_pressed);
   paint(&s.key_pressed, theme_primary());
   lv_style_set_bg_opa(&s.key_pressed, LV_OPA_COVER);
+  if (minimal) {
+    lv_style_set_border_width(&s.key_pressed, 0);
+  }
   lv_style_set_text_color(&s.key_pressed, col(ON_PRIMARY));
 
   // A disabled key (the wifi keyboard's OK until the password is long enough)
@@ -725,11 +763,18 @@ Styles &styles() {
   lv_style_init(&s.key_ctrl);
   paint(&s.key_ctrl, col(RAISED));
   lv_style_set_bg_opa(&s.key_ctrl, LV_OPA_COVER);
+  if (minimal) {
+    lv_style_set_border_width(&s.key_ctrl, border_w());
+    lv_style_set_border_color(&s.key_ctrl, col(BORDER));
+  }
   lv_style_set_text_color(&s.key_ctrl, col(TEXT));
 
   // the chosen key, and only it, wears the accent
   lv_style_init(&s.key_checked);
   paint(&s.key_checked, theme_primary());
+  if (minimal) {
+    lv_style_set_border_width(&s.key_checked, 0);
+  }
   lv_style_set_text_color(&s.key_checked, col(ON_PRIMARY));
 
   // an entry is a card-shaped box with the same hairline round it as always
@@ -804,9 +849,9 @@ Styles &styles() {
   lv_style_set_pad_hor(&s.table_cell, gap());
   lv_style_set_bg_color(&s.table_cell, col(SURFACE));
   lv_style_set_bg_opa(&s.table_cell, LV_OPA_COVER);
-  lv_style_set_border_color(&s.table_cell, col(BG));
+  lv_style_set_border_color(&s.table_cell, col(minimal ? BORDER : BG));
   lv_style_set_border_side(&s.table_cell, LV_BORDER_SIDE_BOTTOM);
-  lv_style_set_border_width(&s.table_cell, scale_r(3));
+  lv_style_set_border_width(&s.table_cell, minimal ? border_w() : scale_r(3));
   lv_style_set_text_color(&s.table_cell, col(TEXT));
 
   ready = true;

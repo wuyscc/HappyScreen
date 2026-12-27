@@ -283,10 +283,13 @@ value: ignored
         std::ofstream(old_main) << "[theme]\nprimary_colour: 0x3B93C4\n";
         std::remove(saved.c_str());
         assert(conf->load(old_main));
+        assert(conf->get<std::string>("/theme/style", "classic") == "classic");
         conf->set_override_path(saved);
-        assert(conf->set_theme("mode", "light") && conf->set_theme("primary_colour", "0x112233"));
+        assert(conf->set_theme("mode", "light") && conf->set_theme("style", "minimal") &&
+               conf->set_theme("primary_colour", "0x112233"));
         assert(conf->load(old_main) && conf->load_override(saved));
         assert(conf->get<std::string>("/theme/mode") == "light");
+        assert(conf->get<std::string>("/theme/style") == "minimal");
         assert(conf->get<std::string>("/theme/primary_colour") == "0x112233");
         std::remove(old_main.c_str());
         std::remove(saved.c_str());

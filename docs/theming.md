@@ -16,14 +16,21 @@ reads the keys once, the first time a colour is asked for, so a change needs a
 restart. Nothing is derived: set every role a palette needs, or override only
 the ones you want to change and inherit the rest.
 
-`mode` picks one of two looks, also in Settings, Display: `dark` is the palette
+`mode` picks one of two palettes, also in Settings, Display: `dark` is the palette
 above, `light` a light one built into `col()`; both use `primary_colour`. Text
 and icons have one colour per look, so `paint()` makes a fill paler or darker
 until they read on it; `paint_exact()` is for showing a colour as it is, such as
 a filament's.
 
+`style` under `[theme]` (`classic` or `minimal`, also in Settings, Display)
+picks the surface treatment and combines orthogonally with `mode: dark | light`:
+`classic` keeps square corners and respects `[ui] gradients`, while `minimal`
+uses always-flat fills (gradients off), 4px corners (`scale_r(4)`), and 1px
+hairlines.
+
 `gradients: false` under `[ui]`, also in Settings, Display, makes `paint()` fill
-with the colour itself instead of a gradient around it.
+with the colour itself instead of a gradient around it (always in effect when
+`style: minimal`).
 
 Any other look is an override block of the keys that differ.
 
@@ -167,10 +174,9 @@ warning. A restyled palette restyles the log with it. `console_colors: false`
 under `[ui]` turns it off. LVGL can only draw a literal `#` outside a colour
 command, so a `#` in a coloured line keeps the default colour.
 
-**Radii.** `radius_sm/md/lg()` all derive from one base, two pixels apart, so
-the whole UI rounds off from a single number (0 today: square corners, as
-grumpyscreen has always had). Pick by the size of the thing: `sm` for buttons
-and tiles, `md` for cards, `lg` for panels and popouts.
+**Radii.** `radius_sm/md/lg()` all derive from one base (`0` in `classic` for
+square corners, `scale_r(4)` in `minimal`). Pick by the size of the thing: `sm`
+for buttons and tiles, `md` for cards, `lg` for panels and popouts.
 
 **Popouts.** A popout is `styles().popout` (the dim over the page) holding a
 `styles().popout_box`, which is `popout_w()` wide, at most `popout_max_h()`

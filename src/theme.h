@@ -66,6 +66,7 @@ void paint(lv_obj_t *obj, lv_color_t c, lv_style_selector_t selector = 0);
 void paint_exact(lv_obj_t *obj, lv_color_t c, lv_style_selector_t selector = 0);
 // a light page with dark text on it
 bool is_light();
+bool is_minimal();
 
 // --- metrics --------------------------------------------------------------
 //
